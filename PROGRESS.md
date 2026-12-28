@@ -78,3 +78,11 @@
 - The centred flex `.stage` made its children shrink to their content, so zoomed sheets printed narrower than the page (white bands at the sides; ~78% wide with 12 rows) although `ckFit()` measured them at 210mm. `.stage` is now `display:block` in print.
 - Checked in headless Chromium with real PDF output: PI/LC filled and blank, LC bank lock, freight per MT and lump sum, 1–12 rows, proforma, quotation, preview, draft round trip. Invoice + packing list = 2 pages (one each), proforma and quotation = 1.
 - Still unchecked: Safari and Firefox print.
+
+## 2026-12-28 — Total label follows the Incoterm; validity on quotation and proforma
+
+- Invoice/proforma total reads "TOTAL <code> VALUE" from the code at the start of Inco Terms (`totalLabel` in `js/doc-terms.js`). Stays NET PAYABLE when there is no Incoterm code or when GST is added. The quotation keeps "TOTAL IN <currency>". Suggestions now include FAS, CPT, CIP, DPU.
+- Optional "Validity (days)" on step 1, shown for quotation and proforma only. Prints "VALID FOR 15 DAYS, UNTIL 12.01.2027", worked out from the document date, so a clone gets a new end date. Whole days 1–999; anything else prints nothing and the form says so.
+- `validDays` is left out of draft data when blank so already-saved records keep their fingerprint (no duplicate Sheet rows).
+- The quotation's fixed term "PRICES ARE SUBJECT TO CHANGE WITHOUT PRIOR NOTICE" conflicts with a filled validity; not changed (needs a decision).
+- 22 unit tests plus headless Chromium PDF checks pass; each document still fits one page. The unused jsPDF `buildDoc` was not updated.

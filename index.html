@@ -11,6 +11,7 @@
 <script src="js/amount-words.js"></script>
 <script src="js/quantities.js"></script>
 <script src="js/line-items.js"></script>
+<script src="js/doc-terms.js"></script>
 <style>
 :root{
   --gold:#C8A820;--lgold:#C8A820;--dgold:#7A5E08;--vgold:#C8A820;
@@ -285,9 +286,15 @@ nav{background:var(--brown);padding:0 36px;display:flex;align-items:center;justi
             </select>
           </div>
         </div>
+        <div id="validityRow" style="display:none;margin-bottom:14px;max-width:260px">
+          <div class="f"><label>Validity (days)</label>
+            <input class="mono" type="number" min="1" max="999" step="1" id="validDays" placeholder="Optional, e.g. 15" oninput="updateValidityNote()"/>
+            <small id="validityNote" style="color:var(--muted);font-size:.72rem"></small>
+          </div>
+        </div>
         <div class="g4">
           <div class="f"><label>Invoice Number <span>*</span></label><input class="mono" id="invNo" placeholder="CKLLP/007/26-27" onchange="this.value=this.value.trim().toUpperCase()"/></div>
-          <div class="f"><label>Invoice Date <span>*</span></label><input type="date" id="invDate"/></div>
+          <div class="f"><label>Invoice Date <span>*</span></label><input type="date" id="invDate" onchange="updateValidityNote()"/></div>
           <div class="f"><label>Contract Number</label><input id="ctNo" placeholder="CKLLP-CT-001"/></div>
           <div class="f"><label>Contract Date</label><input type="date" id="ctDate"/></div>
         </div>
@@ -313,8 +320,10 @@ nav{background:var(--brown);padding:0 36px;display:flex;align-items:center;justi
             <input id="inco" list="inco-options" placeholder="e.g. FOB - Free on Board" autocomplete="off" value="FOB - Free on Board"/>
             <datalist id="inco-options">
               <option value="EXW - Ex Works"><option value="FCA - Free Carrier">
-              <option value="FOB - Free on Board"><option value="CFR - Cost and Freight">
-              <option value="CIF - Cost Insurance and Freight"><option value="DAP - Delivered at Place">
+              <option value="FAS - Free Alongside Ship"><option value="FOB - Free on Board">
+              <option value="CFR - Cost and Freight"><option value="CIF - Cost Insurance and Freight">
+              <option value="CPT - Carriage Paid To"><option value="CIP - Carriage and Insurance Paid To">
+              <option value="DAP - Delivered at Place"><option value="DPU - Delivered at Place Unloaded">
               <option value="DDP - Delivered Duty Paid">
             </datalist>
           </div>
@@ -1068,7 +1077,21 @@ function genBtnLabel(){
   if(docType==='quotation')return '\u2913 Download Quotation (PDF)';
   return isProforma()?'\u2913 Download Proforma Invoice (PDF)':'\u2913 Download Commercial Invoice + Packing List (PDF)';
 }
-function updateInvTypeUI(){const b=document.getElementById('genBtn');if(b)b.textContent=genBtnLabel();}
+function updateInvTypeUI(){
+  const b=document.getElementById('genBtn');if(b)b.textContent=genBtnLabel();
+  document.getElementById('validityRow').style.display=hasValidity()?'':'none';
+  updateValidityNote();
+}
+
+// Offer validity: quotation and proforma only, never on a commercial invoice.
+function hasValidity(){return docType==='quotation'||isProforma();}
+function docValidity(){return hasValidity()?validityText(gr('validDays'),gr('invDate')):'';}
+// Shows the exact line that will print, or why nothing will.
+function updateValidityNote(){
+  const el=document.getElementById('validDays'),filled=el.value||el.validity.badInput;
+  document.getElementById('validityNote').textContent=
+    docValidity()||(filled?'Enter whole days, 1 to 999. Nothing prints until then.':'');
+}
 
 // ── Seal & signature toggle (invoice, quotation, letter) ──────────────────
 function withSeal(){return document.getElementById('withSeal')?.checked!==false;}
@@ -1153,6 +1176,8 @@ function getDraftData(withLetter=true) {
     qtOFCarrier:v("qtOFCarrier"),qtOFRate:v("qtOFRate"),qtOFTransit:v("qtOFTransit"),
     qtGrossWt:v("qtGrossWt"),qtNetWt:v("qtNetWt"),qtWtUnit:v("qtWtUnit"),
     invType:v("invType"),withSeal:withSeal(),
+    // Left out when blank so already-saved records keep their fingerprint (no duplicate Sheet row).
+    ...(v("validDays")?{validDays:v("validDays")}:{}),
   };
 }
 const PORT_PLACEHOLDER={pol:'Search Indian ports...',pod:'Search world ports...'};
@@ -1188,6 +1213,7 @@ function restoreDraft(d) {
    'polManual','podManual','qtBuyerCountry','qtAttn','qtAgent','qtTolerance','qtPackaging','qtPONo',
    'qtOFCarrier','qtOFRate','qtOFTransit','qtGrossWt','qtNetWt'].forEach(k=>set(k,d[k]));
   set('invType',d.invType||'commercial');
+  set('validDays',d.validDays||'');
   set('bankAccount',BANKS[d.bankAccount]?d.bankAccount:'dbs');   // drafts from before the selector were DBS
   syncBankLock();
   if(d.withSeal!=null)document.getElementById('withSeal').checked=!!d.withSeal;
@@ -1394,6 +1420,11 @@ const _CK_FIT_JS = '<script>function ckFit(){'
   +'window.addEventListener("beforeprint",ckFit);window.addEventListener("load",ckFit);'
   +'if(document.fonts)document.fonts.ready.then(ckFit);ckFit();<\/script>';
 
+// Full-width VALIDITY row (quotation, proforma); '' when not filled.
+function validityRowHTML(){
+  const t=docValidity();
+  return t?'<div class="ship-row"><div style="grid-column:1/-1"><div class="k">VALIDITY</div><div class="v">'+t+'</div></div></div>':'';
+}
 // Document row for a charge (freight): description, optional per-MT rate and
 // amount only; HS code, unit and qty cells stay blank.
 function chargeRowHTML(it,curSym,mn){
@@ -1476,6 +1507,7 @@ function buildHTMLDoc() {
   for(let i=0;i<meta2.length;i+=2){const a=meta2[i],b=meta2[i+1];
     shipR+='<div class="ship-row"><div><div class="k">'+a[0]+'</div><div class="v">'+a[1]+'</div></div><div><div class="k">'+(b?b[0]:'')+'</div><div class="v">'+(b?b[1]:'')+'</div></div></div>';
   }
+  shipR+=validityRowHTML();
   const SHIP='<div class="ship">'+shipR+'</div>';
 
   const iRows=items.map(it=>it.charge ? chargeRowHTML(it,curSym,mn) : '<tr><td class="num">'+it.sr+'</td>'
@@ -1529,7 +1561,7 @@ function buildHTMLDoc() {
     +gstRows
     +'<div class="sum-row"><span class="sk">Advance Received</span><span class="sv">NIL</span></div>'
     +'<div class="sum-row"><span class="sk">Round-off</span><span class="sv">NIL</span></div>'
-    +'<div class="sum-row net"><span class="sk">Net Payable</span><span class="sv">'+curSym+' '+mn(netTotal)+'</span></div>'
+    +'<div class="sum-row net"><span class="sk">'+totalLabel(g("inco"),!!gst.type)+'</span><span class="sv">'+curSym+' '+mn(netTotal)+'</span></div>'
     +'</div></div></div>';
 
   const WEIGHTS='<div class="wgrid">'
@@ -1672,6 +1704,7 @@ function buildQuotationHTML() {
   let extraR='';
   if(qtTolerance) extraR+='<div class="ship-row"><div style="grid-column:1/-1"><div class="k">TOLERANCE</div><div class="v">'+qtTolerance+'</div></div></div>';
   if(qtPackaging) extraR+='<div class="ship-row"><div style="grid-column:1/-1"><div class="k">PACKAGING</div><div class="v">'+qtPackaging+'</div></div></div>';
+  extraR+=validityRowHTML();
   const EXTRA=extraR?'<div class="ship" style="margin-top:8px">'+extraR+'</div>':'';
 
   let wfR='';
