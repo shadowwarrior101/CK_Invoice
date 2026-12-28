@@ -1669,7 +1669,7 @@ function buildQuotationHTML() {
     +'<div class="vsub"><span style="color:var(--mute);font-family:var(--mono);font-size:8px;">LUT NO</span> AD210326009176I</div>'
     +'</div></div>';
 
-  const meta2=[['PURCHASE ORDER NO.',qtPONo],['CONTAINER TYPE',ctType],['COUNTRY OF ORIGIN',coo],['BUYER\'S COUNTRY',qtBuyerCountry],['PORT OF LOADING',polV],['PORT OF DESTINATION',podV],['INCO TERMS',inco],['PAYMENT TERMS',payT]];
+  const meta2=[['PURCHASE ORDER NO.',qtPONo],['CONTAINER TYPE',ctType],['COUNTRY OF ORIGIN',coo],['BUYER\'S COUNTRY',qtBuyerCountry],['PORT OF LOADING',polV],['PORT OF DESTINATION',podV],['INCO TERMS',inco],['PAYMENT TERMS',payT],...getOptionalPILCRows().map(([l,v])=>[l,esc(v)])];
   let shipR='';
   for(let i=0;i<meta2.length;i+=2){const a=meta2[i],b=meta2[i+1];
     shipR+='<div class="ship-row"><div><div class="k">'+a[0]+'</div><div class="v">'+a[1]+'</div></div>'

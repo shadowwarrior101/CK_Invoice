@@ -86,3 +86,7 @@
 - `validDays` is left out of draft data when blank so already-saved records keep their fingerprint (no duplicate Sheet rows).
 - Quotation price term reads "PRICES ARE SUBJECT TO CHANGE AFTER THE VALIDITY DATE" when validity is filled, "WITHOUT PRIOR NOTICE" when blank.
 - 22 unit tests plus headless Chromium PDF checks pass; each document still fits one page. The unused jsPDF `buildDoc` was not updated.
+
+## 2026-12-28 — PI/LC fields on the quotation
+
+- The optional PI/LC fields from step 1 now print on the quotation too (after Payment Terms, only filled ones), same as the invoice.
