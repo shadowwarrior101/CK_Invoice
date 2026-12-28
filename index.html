@@ -1723,7 +1723,7 @@ function buildQuotationHTML() {
     +'<div class="sigline"><div class="role">AUTHORISED SIGNATORY</div></div></div></div>';
 
   const TERMS='<div class="terms"><h4>Terms &amp; Conditions</h4><ul>'
-    +'<li>PRICES ARE SUBJECT TO CHANGE WITHOUT PRIOR NOTICE.</li>'
+    +'<li>PRICES ARE SUBJECT TO CHANGE '+(docValidity()?'AFTER THE VALIDITY DATE':'WITHOUT PRIOR NOTICE')+'.</li>'
     +'<li>WE ARE NOT RESPONSIBLE FOR ANY TRANSIT DAMAGE, LOSS OR LEAKAGE.</li>'
     +'<li>SUBJECT TO ROURKELA / ODISHA JURISDICTION ONLY. E &amp; O.E</li>'
     +'<li>GOODS SUPPLIED UNDER LUT WITHOUT PAYMENT OF IGST.</li></ul></div>';
