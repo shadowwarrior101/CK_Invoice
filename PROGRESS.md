@@ -72,3 +72,9 @@
 **Not done / notes**
 - Unused jsPDF `buildDoc` still assumes every row has a unit/qty; would throw on a charge row if ever revived.
 - The edited invoice also relabelled NET PAYABLE as "TOTAL CPT VALUE"; not changed (not requested).
+
+## 2026-12-28 — Printed sheets fill the A4 width; end-to-end PDF check
+
+- The centred flex `.stage` made its children shrink to their content, so zoomed sheets printed narrower than the page (white bands at the sides; ~78% wide with 12 rows) although `ckFit()` measured them at 210mm. `.stage` is now `display:block` in print.
+- Checked in headless Chromium with real PDF output: PI/LC filled and blank, LC bank lock, freight per MT and lump sum, 1–12 rows, proforma, quotation, preview, draft round trip. Invoice + packing list = 2 pages (one each), proforma and quotation = 1.
+- Still unchecked: Safari and Firefox print.
