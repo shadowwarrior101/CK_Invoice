@@ -90,3 +90,7 @@
 ## 2026-12-28 — PI/LC fields on the quotation
 
 - The optional PI/LC fields from step 1 now print on the quotation too (after Payment Terms, only filled ones), same as the invoice.
+
+## 2026-12-28 — Validity required on quotation and proforma
+
+- "Validity (days)" must be a whole number 1–999 on both; Next, progress-bar jumps and Download all stop at step 1 without it (old drafts have none, and switching document type on the last step skips the Next checks). Still hidden and not needed on a commercial invoice. PI/LC fields stay optional.

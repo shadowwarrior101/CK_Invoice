@@ -287,8 +287,8 @@ nav{background:var(--brown);padding:0 36px;display:flex;align-items:center;justi
           </div>
         </div>
         <div id="validityRow" style="display:none;margin-bottom:14px;max-width:260px">
-          <div class="f"><label>Validity (days)</label>
-            <input class="mono" type="number" min="1" max="999" step="1" id="validDays" placeholder="Optional, e.g. 15" oninput="updateValidityNote()"/>
+          <div class="f"><label>Validity (days) <span>*</span></label>
+            <input class="mono" type="number" min="1" max="999" step="1" id="validDays" placeholder="e.g. 15" oninput="updateValidityNote()"/>
             <small id="validityNote" style="color:var(--muted);font-size:.72rem"></small>
           </div>
         </div>
@@ -801,6 +801,10 @@ function chk(n, silent) {
     const el = document.getElementById(id);
     if (!el?.value?.trim()) { if (!silent) { toast("Fill all required fields","err"); el?.focus(); } return false; }
   }
+  if (n===0 && hasValidity() && !docValidity()) {   // required on quotation and proforma
+    if (!silent) { toast("Enter the validity in days (1 to 999)","err"); document.getElementById("validDays").focus(); }
+    return false;
+  }
   if (n===1) {
     const podVal = (document.getElementById("pod")?.value||"").trim()||(document.getElementById("podManual")?.value||"").trim();
     if (!podVal) { if (!silent) toast("Select or type a Port of Destination","err"); return false; }
@@ -1090,7 +1094,7 @@ function docValidity(){return hasValidity()?validityText(gr('validDays'),gr('inv
 function updateValidityNote(){
   const el=document.getElementById('validDays'),filled=el.value||el.validity.badInput;
   document.getElementById('validityNote').textContent=
-    docValidity()||(filled?'Enter whole days, 1 to 999. Nothing prints until then.':'');
+    docValidity()||(filled?'Enter whole days, 1 to 999.':'');
 }
 
 // ── Seal & signature toggle (invoice, quotation, letter) ──────────────────
@@ -2590,6 +2594,9 @@ function makePDF(gmailUrl) {
     } catch(e) { console.error(e); toast("Error: "+e.message,"err"); }
     return;
   }
+  // Loading a draft or switching document type on the last step skips go()'s
+  // checks, so step 1's required fields (validity included) are checked here too.
+  if(!chk(0,true)){showStep(0);chk(0);return;}
   const btn=document.getElementById("genBtn");
   if(btn){btn.disabled=true;btn.textContent="⏳ Generating PDF...";}
   setTimeout(()=>{
